@@ -35,11 +35,11 @@ const clock = (label) => (t) => `<circle r="110" fill="${CHALK}"/><circle r="95"
   <line x1="0" y1="0" x2="${Math.cos(t * 3) * 72}" y2="${Math.sin(t * 3) * 72}" stroke="${CHALK}" stroke-width="10" stroke-linecap="round"/>
   <circle r="12" fill="${CHALK}"/>${txt(label, 0, 170, 54, { anchor: 'middle' })}`;
 const TIPS = [
-  { title: 'MAKAN DULU!', sub: ['MAKAN RINGAN 1-2 JAM SEBELUM KELAS', 'JANGAN DATANG PERUT KOSONG'], pose: 'eat', hold: 'banana', icon: clock('1-2 JAM') },
+  { title: 'DATANG DAH MAKAN!', sub: ['MAKAN RINGAN 1-2 JAM SEBELUM KELAS', 'JANGAN DATANG PERUT KOSONG'], tag: 'WAJIB', pose: 'eat', hold: 'banana', icon: clock('1-2 JAM') },
   { title: 'MINUM AIR CUKUP', sub: ['MINUM SEPANJANG HARI', 'ELAK PENING & KEJANG OTOT'], pose: 'eat', hold: 'bottle' },
   { title: 'DATANG 10 MINIT AWAL', sub: ['MASA NAK PAKAI HAND WRAP', '& GLOVE DENGAN BETUL'], pose: 'guard', icon: clock('10 MINIT') },
   { title: 'CEDERA? BAGITAU COACH', sub: ['COACH BOLEH UBAH LATIHAN', 'IKUT KEADAAN KAU'], pose: 'raise' },
-].map((x, i) => ({ ...x, at: T.tips + 0.6 + i * 1.85 }));
+].map((x, i) => ({ ...x, at: T.tips + 0.6 + (i === 0 ? 0 : 2.3 + (i - 1) * 1.7) }));
 
 function walkPose(t, t0, t1) {
   const ph = t * 9;
@@ -110,6 +110,10 @@ function frame(t) {
     const v = vis(t, tp.at, end, 0.25, 0.12);
     s += tape(`TIP ${i + 1}`, 190, 450, 46, eOut(prog(t, tp.at, 0.25)) * v, { bg: '#111114', fg: CHALK, rot: -3, font: 'Oswald', weight: 700, ls: 4 });
     s += tape(tp.title, 540, 560, tp.title.length > 16 ? 82 : 100, eOut(prog(t, tp.at + 0.1, 0.3)) * v, { bg: i === 0 ? RED : CHALK, fg: i === 0 ? '#fff' : '#111', rot: 1.5 });
+    if (tp.tag) {
+      const tv = eOut(prog(t, tp.at + 0.45, 0.2)) * v;
+      s += G.at(`<rect x="-90" y="-38" width="180" height="76" fill="none" stroke="${RED}" stroke-width="7"/>${txt(tp.tag, 0, 24, 64, { anchor: 'middle', fill: RED })}`, 900, 450, tv > 0 ? lerp(1.8, 1, tv) : 0, -8, tv);
+    }
     tp.sub.forEach((ln, j) => { s += G.slide(txt(ln, 540, 700 + j * 52, 40, { font: 'Oswald', weight: 700, anchor: 'middle', ls: 2 }), vis(t, tp.at + 0.3 + j * 0.1, end, 0.25, 0.12), 0); });
     const tPose = tp.pose === 'eat'
       ? P.poseAt([[tp.at, 'stand'], [tp.at + 0.3, 'eat'], [tp.at + 0.6, { ...P.POSES.eat, lg: [40, 10] }], [tp.at + 0.9, 'eat'], [tp.at + 1.2, { ...P.POSES.eat, lg: [40, 10] }], [tp.at + 1.5, 'eat']], t)
@@ -151,7 +155,7 @@ const sfx = [
   { t: T.wear, type: 'whoosh' }, { t: T.wear + 0.1, type: 'pop' },
   ...WEAR.flatMap((w) => [{ t: w.at + 0.15, type: 'swish' }, { t: w.at + 0.25, type: 'block' }]),
   { t: WEAR[4].at + 1.1, type: 'bigpunch' },
-  { t: T.tips, type: 'whoosh' }, ...TIPS.flatMap((tp) => [{ t: tp.at + 0.1, type: 'slam' }, { t: tp.at + 0.3, type: 'pop' }]),
+  { t: T.tips, type: 'whoosh' }, ...TIPS.flatMap((tp) => [{ t: tp.at + 0.1, type: 'slam' }, { t: tp.at + 0.3, type: 'pop' }]), { t: TIPS[0].at + 0.45, type: 'bigpunch' },
   { t: T.cta + 0.1, type: 'slam' }, { t: T.cta + 0.9, type: 'pop' },
   { t: T.end, type: 'whoosh' }, { t: T.end + 0.2, type: 'bigpunch' }, { t: T.end + 0.3, type: 'bell' },
 ];
