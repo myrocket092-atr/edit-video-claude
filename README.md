@@ -80,6 +80,8 @@ public/sfx/          ← sound effect (pop, whoosh, ding)
 | `infoCard` | Kad info (📅 tarikh, 📍 lokasi); `urgent: true` untuk deadline |
 | `list` | Senarai yang muncul satu-satu ikut masa disebut |
 | `poster` | Kad penutup skrin penuh dengan poster + butang CTA |
+| `market` | B-roll animasi gerai pasar (peniaga, barang, pelanggan) di bahagian atas |
+| `split` | Tolak video ke bawah untuk beri ruang b-roll di atas |
 | `flash` | Transition light leak |
 | `sfx` | Sound effect |
 

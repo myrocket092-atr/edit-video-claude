@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import type { EditPlan, Overlay, Word } from "./types";
 import { s } from "./lib/time";
 import { remapWords } from "./lib/segments";
@@ -15,13 +15,28 @@ import { InfoCard } from "./components/overlays/InfoCard";
 import { List } from "./components/overlays/List";
 import { Poster } from "./components/overlays/Poster";
 import { Flash } from "./components/overlays/Flash";
+import { Market } from "./components/overlays/Market";
 
 const DEFAULT_ACCENT = "#ffd43b";
 const active = (o: Overlay, t: number) => t >= o.from && t < o.to;
 /** Overlay skrin penuh: dilukis paling atas & caption disembunyi. */
 const isFullScreen = (o: Overlay) => o.type === "numberCard" || o.type === "poster";
 /** Bukan grafik — diurus berasingan. */
-const isNonVisual = (o: Overlay) => o.type === "zoom" || o.type === "background" || o.type === "sfx";
+const isNonVisual = (o: Overlay) =>
+  o.type === "zoom" || o.type === "background" || o.type === "sfx" || o.type === "split";
+
+/** Anjakan talking head ke bawah semasa overlay "split" (masuk & keluar dengan lancar). */
+const useSplit = (overlays: Overlay[]) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  const o = overlays.find((x) => x.type === "split" && active(x, t));
+  if (!o || o.type !== "split") return 0;
+  const shift = o.shift ?? 30;
+  const inP = spring({ frame: frame - Math.round(o.from * fps), fps, config: { damping: 18, stiffness: 120 } });
+  const outP = interpolate(t, [o.to - 0.35, o.to], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return shift * Math.min(inP, outP);
+};
 
 /** Skala zoom semasa — naik perlahan dalam setiap overlay "zoom". */
 const useZoom = (overlays: Overlay[]) => {
@@ -71,6 +86,8 @@ const OverlayView: React.FC<{ o: Overlay; accent: string; durationInFrames: numb
       return <Poster image={o.image} cta={o.cta} accent={accent} durationInFrames={durationInFrames} />;
     case "flash":
       return <Flash durationInFrames={durationInFrames} />;
+    case "market":
+      return <Market heading={o.heading} stalls={o.stalls} from={o.from} height={o.height} durationInFrames={durationInFrames} />;
     default:
       return null;
   }
@@ -81,6 +98,7 @@ export const Video: React.FC<{ plan: EditPlan; words: Word[] }> = ({ plan, words
   const { fps } = useVideoConfig();
   const t = frame / fps;
   const scale = useZoom(plan.overlays);
+  const offsetY = useSplit(plan.overlays);
   const accent = plan.accent ?? DEFAULT_ACCENT;
   const bg = plan.overlays.find((o) => o.type === "background" && active(o, t));
   const background = bg && bg.type === "background" ? bg.background : plan.background;
@@ -88,7 +106,7 @@ export const Video: React.FC<{ plan: EditPlan; words: Word[] }> = ({ plan, words
 
   // Caption disembunyi masa skrin penuh & senarai (senarai dah "cakap" benda sama)
   const captionsHidden = (time: number) =>
-    plan.overlays.some((o) => (isFullScreen(o) || o.type === "list") && active(o, time));
+    plan.overlays.some((o) => (isFullScreen(o) || o.type === "list" || o.type === "market") && active(o, time));
   const seq = (o: Overlay) => ({ from: s(o.from), durationInFrames: Math.max(1, s(o.to - o.from)) });
 
   return (
@@ -99,6 +117,7 @@ export const Video: React.FC<{ plan: EditPlan; words: Word[] }> = ({ plan, words
         segments={plan.segments}
         background={background}
         scale={scale}
+        offsetY={offsetY}
         mask={plan.mask}
         grade={plan.grade}
       />

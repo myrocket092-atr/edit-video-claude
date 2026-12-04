@@ -42,25 +42,27 @@ export const PLAN: EditPlan = {
     { type: "sfx", from: 7.55, to: 7.9, src: "sfx/pop.wav" },
     { type: "infoCard", from: 7.55, to: 9.9, icon: "📍", label: "Atrium", value: "Kangar Jaya Mall" },
 
-    // ── JENIS VENDOR (caption disorok, senarai yang "bercakap") ──
+    // ── JENIS VENDOR: video turun, animasi pasar di atas ─────
+    { type: "split", from: 9.9, to: 15.6, shift: 32 },
+    { type: "sfx", from: 9.85, to: 10.5, src: "sfx/whoosh.wav", volume: 0.5 },
     {
-      type: "list",
+      type: "market",
       from: 9.9,
-      to: 15.0,
-      y: 44,
-      heading: "Kami cari vendor:",
-      items: [
-        { icon: "🍔", label: "Makanan", at: 11.8 },
-        { icon: "🎨", label: "Kraftangan", at: 13.0 },
-        { icon: "🎸", label: "Muzik", at: 14.35 },
+      to: 15.6,
+      heading: "Kami cari *vendor!*",
+      stalls: [
+        { label: "Makanan", vendor: "🧑‍🍳", goods: ["🍢", "🍔", "🧋"], color: "#ff2e88", at: 11.8 },
+        { label: "Baju", vendor: "🧕", goods: ["👕", "👗", "🧥"], color: "#2ec5ff", at: 12.4 },
+        { label: "Kraftangan", vendor: "🧑‍🎨", goods: ["🧶", "🏺", "🎨"], color: "#ff8a00", at: 13.0 },
+        { label: "Muzik", vendor: "🧑‍🎤", goods: ["🎸", "🎹", "🎤"], color: "#8a3ffc", at: 14.35 },
       ],
     },
     { type: "sfx", from: 11.8, to: 12.1, src: "sfx/pop.wav" },
+    { type: "sfx", from: 12.4, to: 12.7, src: "sfx/pop.wav" },
     { type: "sfx", from: 13.0, to: 13.3, src: "sfx/pop.wav" },
     { type: "sfx", from: 14.35, to: 14.65, src: "sfx/pop.wav" },
 
     // ── "Jom join kami sekarang" + transition ────────────────
-    { type: "zoom", from: 15.0, to: 16.1, scale: 1.18 },
     { type: "sfx", from: 15.75, to: 16.4, src: "sfx/whoosh.wav", volume: 0.6 },
     { type: "flash", from: 15.85, to: 16.6 },
 

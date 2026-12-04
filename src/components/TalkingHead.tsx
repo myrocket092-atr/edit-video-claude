@@ -103,10 +103,15 @@ export const TalkingHead: React.FC<{
   segments?: Segment[];
   background: BackgroundName;
   scale: number;
+  /** Anjakan ke bawah dalam % skrin (untuk `split`) */
+  offsetY?: number;
   mask?: Mask;
   grade?: string;
-}> = ({ footage, cutout, segments, background, scale, mask, grade }) => {
-  const layer: React.CSSProperties = { transform: `scale(${scale})`, transformOrigin: "50% 40%" };
+}> = ({ footage, cutout, segments, background, scale, offsetY = 0, mask, grade }) => {
+  const layer: React.CSSProperties = {
+    transform: `translateY(${offsetY}%) scale(${scale})`,
+    transformOrigin: "50% 40%",
+  };
   const videoStyle: React.CSSProperties = { width: "100%", height: "100%", objectFit: "cover", filter: grade };
 
   // Ada cutout → latar baru + orang lutsinar di atasnya. Audio dari footage asal.

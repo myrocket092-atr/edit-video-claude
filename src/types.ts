@@ -89,6 +89,18 @@ export type Overlay = Timed &
         cta?: string;
       }
     | {
+        /** B-roll animasi pasar/gerai di bahagian atas (guna bersama `split`) */
+        type: "market";
+        heading?: string;
+        stalls: { label: string; vendor: string; goods: string[]; color: string; at: number }[];
+        height?: number; // % skrin, default 50
+      }
+    | {
+        /** Tolak talking head ke bawah supaya ada ruang untuk b-roll di atas */
+        type: "split";
+        shift?: number; // % skrin, default 30
+      }
+    | {
         /** Transition kilatan cahaya (light leak) */
         type: "flash";
       }
