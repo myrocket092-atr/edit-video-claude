@@ -3,8 +3,27 @@ const P = require('../person');
 const G = require('../gym');
 const { tape, txt, vis, prog, eOut, eIO, lerp, RED, CHALK, STEEL } = G;
 
-const T = { hook: 0, wear: 3.2, tips: 12.0, cta: 20.0, end: 22.8 };
-const DURATION = 25.4;
+const T = { hook: 0, wear: 3.2, tips: 12.0, train: 20.0, warm: 20.3, tech: 21.7, pad: 23.1, cta: 25.8, end: 28.6 };
+const DURATION = 31.2;
+const padHits = [[23.55, 'lead'], [23.8, 'lead'], [24.05, 'rear'], [24.5, 'lead'], [24.72, 'rear'], [25.1, 'lead'], [25.3, 'rear']];
+const shadow = [[22.1, 'jab'], [22.45, 'jab'], [22.7, 'cross'], [23.0, 'jab']];
+function trainPose(t) {
+  if (t < T.tech) {
+    const ph = (t - T.warm) * Math.PI * 2 * 2.3;
+    const j = Math.max(0, -Math.cos(ph)) * 34, r = Math.sin(ph) * 16;
+    return { ...P.POSES.skip, hy: -j, fly: j, rly: j, lg: [52 + r, 150 - Math.cos(ph) * 10], rg: [40 - r, 150 - Math.cos(ph) * 10] };
+  }
+  const list = t < T.pad ? shadow : padHits.map(([h, k]) => [h, k === 'lead' ? 'jab' : 'cross']);
+  const keys = [[T.tech, 'skip'], [T.tech + 0.3, 'guard']];
+  for (const [h, k] of list) keys.push([h - 0.1, 'guard'], [h, k, 'out'], [h + 0.14, 'guard']);
+  keys.push([T.cta, 'guard']);
+  return P.poseAt(keys, t);
+}
+function coachPadPose(t) {
+  const keys = [[T.pad, 'pads']];
+  for (const [h] of padHits) keys.push([h - 0.02, 'pads'], [h + 0.05, 'padsCatch', 'out'], [h + 0.18, 'pads']);
+  return P.poseAt(keys, t);
+}
 
 const trainee = { skin: '#c98d62', hair: '#15110e', profileFace: true };
 const coach = { skin: '#c48b63', top: '#111113', topText: 'COACH', topTextCol: '#fff', bottom: 'pants', bottomCol: '#1c1c20',
@@ -101,12 +120,12 @@ function frame(t) {
   }
 
   // ================= 02 TIPS =================
-  if (t >= T.tips && t < T.cta) {
+  if (t >= T.tips && t < T.train) {
     s += tape('02  •  TIPS SEBELUM KELAS', 540, 300, 72, eOut(prog(t, T.tips + 0.1, 0.4)), { rot: -2 });
     let tp = TIPS[0];
     TIPS.forEach((x) => { if (t >= x.at - 0.05) tp = x; });
     const i = TIPS.indexOf(tp);
-    const end = (TIPS[i + 1]?.at ?? T.cta) - 0.12;
+    const end = (TIPS[i + 1]?.at ?? T.train) - 0.12;
     const v = vis(t, tp.at, end, 0.25, 0.12);
     s += tape(`TIP ${i + 1}`, 190, 450, 46, eOut(prog(t, tp.at, 0.25)) * v, { bg: '#111114', fg: CHALK, rot: -3, font: 'Oswald', weight: 700, ls: 4 });
     s += tape(tp.title, 540, 560, tp.title.length > 16 ? 82 : 100, eOut(prog(t, tp.at + 0.1, 0.3)) * v, { bg: i === 0 ? RED : CHALK, fg: i === 0 ? '#fff' : '#111', rot: 1.5 });
@@ -128,6 +147,43 @@ function frame(t) {
     else if (tp.icon) s += G.at(tp.icon(t), 550, 1180, 0.7 * eOut(prog(t, tp.at + 0.2, 0.3)) * v);
   }
 
+  // ================= 03 DALAM KELAS (training) =================
+  if (t >= T.train && t < T.cta) {
+    s += tape('03  •  DALAM KELAS', 540, 300, 80, eOut(prog(t, T.train + 0.1, 0.35)), { rot: -2 });
+    const ph = [
+      { at: T.warm, big: 'WARM-UP', sub: 'SKIPPING & PANASKAN BADAN' },
+      { at: T.tech, big: 'TEKNIK ASAS', sub: 'STANCE • JAB • CROSS' },
+      { at: T.pad, big: 'PAD WORK', sub: 'PUKUL PAD DENGAN COACH' },
+    ];
+    ph.forEach((p, i) => {
+      const e = (ph[i + 1]?.at ?? T.cta) - 0.1;
+      const v = vis(t, p.at, e, 0.2, 0.1);
+      s += tape(p.big, 540, 500, 110, eOut(prog(t, p.at, 0.25)) * v, { bg: i === 2 ? RED : CHALK, fg: i === 2 ? '#fff' : '#111', rot: i % 2 ? 2 : -2 });
+      s += G.slide(txt(p.sub, 540, 640, 40, { font: 'Oswald', weight: 700, anchor: 'middle', ls: 3 }), vis(t, p.at + 0.15, e, 0.2, 0.1), 0);
+    });
+    const tx = t < T.pad - 0.3 ? 470 : lerp(470, 380, eIO(prog(t, T.pad - 0.3, 0.4)));
+    const tr = P.person({ ...trainee, ...outfit(99), hands: t < T.tech ? 'wraps' : 'gloves', x: tx, y: 1580, s: 1.05, face: 1, pose: trainPose(t) });
+    let ppl = tr.svg;
+    if (t < T.tech) {
+      const a = (t - T.warm) * Math.PI * 2 * 2.3;
+      const hy = 1580 - 346 * 1.05 - Math.max(0, -Math.cos(a)) * 34;
+      const rope = `<path d="M${tr.k.rear[0]} ${tr.k.rear[1]} Q${tx + 10 + Math.sin(a) * 180} ${hy - Math.cos(a) * 760} ${tr.k.lead[0]} ${tr.k.lead[1]}" stroke="#e8e8e8" stroke-width="5" fill="none"/>`;
+      ppl = Math.cos(a) > 0 || Math.sin(a) < 0 ? rope + tr.svg : tr.svg + rope;
+    }
+    if (t >= T.pad - 0.5) ppl = P.person({ ...coach, hands: 'pads', x: lerp(1350, 890, eOut(prog(t, T.pad - 0.5, 0.5))), y: 1580, face: -1, pose: coachPadPose(t) }).svg + ppl;
+    s += ppl;
+    // speed lines on shadow punches + pad sparks
+    for (const [h, k] of [...shadow.map(([a, b]) => [a, b === 'cross' ? 'rear' : 'lead']), ...padHits]) {
+      const dt = t - h;
+      if (dt < 0 || dt > 0.2) continue;
+      const g = k === 'lead' ? tr.k.lead : tr.k.rear, p = dt / 0.2;
+      for (let i = 0; i < 7; i++) {
+        const a = -1.2 + i * 0.4;
+        s += `<line x1="${g[0] + 50 + Math.cos(a) * (20 + p * 60)}" y1="${g[1] + Math.sin(a) * (20 + p * 60)}" x2="${g[0] + 50 + Math.cos(a) * (40 + p * 90)}" y2="${g[1] + Math.sin(a) * (40 + p * 90)}" stroke="${CHALK}" stroke-width="6" stroke-linecap="round" opacity="${1 - p}"/>`;
+      }
+    }
+  }
+
   // ================= CTA =================
   {
     const e = T.end - 0.15;
@@ -145,6 +201,7 @@ function frame(t) {
 
   s += G.wipe(t, T.wear);
   s += G.wipe(t, T.tips);
+  s += G.wipe(t, T.train);
   s += G.endCard(t, T.end, [{ text: 'JUMPA KAT KELAS PERTAMA', size: 54 }]);
   s += G.grain();
   return s;
@@ -156,6 +213,8 @@ const sfx = [
   ...WEAR.flatMap((w) => [{ t: w.at + 0.15, type: 'swish' }, { t: w.at + 0.25, type: 'block' }]),
   { t: WEAR[4].at + 1.1, type: 'bigpunch' },
   { t: T.tips, type: 'whoosh' }, ...TIPS.flatMap((tp) => [{ t: tp.at + 0.1, type: 'slam' }, { t: tp.at + 0.3, type: 'pop' }]), { t: TIPS[0].at + 0.45, type: 'bigpunch' },
+  { t: T.train, type: 'whoosh' }, { t: T.warm, type: 'bell' }, { t: T.tech, type: 'slam' }, { t: T.pad, type: 'slam' },
+  ...shadow.map(([h]) => ({ t: h - 0.08, type: 'swish' })), ...padHits.map(([h]) => ({ t: h, type: 'block' })),
   { t: T.cta + 0.1, type: 'slam' }, { t: T.cta + 0.9, type: 'pop' },
   { t: T.end, type: 'whoosh' }, { t: T.end + 0.2, type: 'bigpunch' }, { t: T.end + 0.3, type: 'bell' },
 ];
