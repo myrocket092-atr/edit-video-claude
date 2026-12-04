@@ -20,6 +20,8 @@ const POSES = {
   eat: { hx: 0, hy: 0, lean: 2, head: 4, lg: [62, -62], rg: [-8, 205], ff: 28, rf: -24, fly: 0, rly: 0 },
   raise: { hx: 0, hy: 0, lean: 0, head: -6, lg: [80, -165], rg: [-8, 205], ff: 28, rf: -24, fly: 0, rly: 0 },
   thumbs: { hx: 0, hy: 0, lean: 2, head: 0, lg: [120, -40], rg: [-8, 205], ff: 32, rf: -30, fly: 0, rly: 0 },
+  crossed: { hx: 0, hy: 0, lean: 1, head: 0, lg: [60, 90], rg: [90, 84], ff: 34, rf: -32, fly: 0, rly: 0 },
+  point: { hx: 0, hy: 0, lean: 3, head: 2, lg: [200, -60], rg: [-6, 205], ff: 34, rf: -32, fly: 0, rly: 0 },
   // coach holding pads (facing right in own frame; drawn mirrored)
   pads: { hx: -6, hy: 34, lean: 4, head: 4, lg: [150, -60], rg: [120, -10], ff: 80, rf: -110, fly: 0, rly: 0 },
   padsCatch: { hx: -16, hy: 36, lean: 0, head: 2, lg: [130, -58], rg: [104, -10], ff: 80, rf: -112, fly: 0, rly: 0 },
@@ -103,6 +105,28 @@ function hand(o, x, y, mx, my, far, kind) {
   return `<g transform="translate(${x} ${y}) rotate(${a})"><circle r="19" fill="${shade(o.skin, k)}"/>${kind === 'wraps' ? `<rect x="-24" y="-17" width="18" height="34" rx="6" fill="${shade('#d3141b', k)}"/>` : ''}</g>`;
 }
 
+// 3/4 front-facing head (used for the coach): round face, short hair, thin glasses, chin beard, smile
+function portraitHead(o, skin, hair) {
+  const sd = shade(skin, 0.86);
+  return `
+    <ellipse cx="-50" cy="6" rx="11" ry="17" fill="${sd}"/>
+    <path d="M-48 -8 Q-52 -62 4 -66 Q56 -64 58 -8 Q60 40 40 62 Q16 82 -6 80 Q-36 74 -46 40 Z" fill="${skin}"/>
+    <path d="M-48 -8 Q-50 -64 4 -70 Q58 -68 58 -14 Q52 -40 30 -46 Q8 -40 -10 -48 Q-30 -40 -38 -20 L-40 6 Q-46 2 -48 -8 Z" fill="${hair}"/>
+    <path d="M-26 -22 Q-12 -30 0 -24" stroke="${hair}" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M18 -24 Q32 -30 46 -22" stroke="${hair}" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M-24 -4 Q-14 -11 -4 -4" stroke="#1a1412" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M20 -4 Q30 -11 40 -4" stroke="#1a1412" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <rect x="-32" y="-16" width="36" height="25" rx="7" fill="#cfe9ff" fill-opacity="0.18" stroke="#2a2a2a" stroke-width="3.5"/>
+    <rect x="12" y="-16" width="38" height="25" rx="7" fill="#cfe9ff" fill-opacity="0.18" stroke="#2a2a2a" stroke-width="3.5"/>
+    <path d="M4 -8 Q8 -11 12 -8" stroke="#2a2a2a" stroke-width="3.5" fill="none"/>
+    <line x1="-32" y1="-10" x2="-46" y2="-6" stroke="#2a2a2a" stroke-width="3.5"/>
+    <path d="M10 2 Q6 20 12 26 Q18 28 22 24" stroke="${shade(skin, 0.7)}" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M-42 28 Q-36 56 -22 70 Q-6 100 10 102 Q30 98 44 70 Q55 50 55 28 Q48 44 38 48 Q28 40 10 42 Q-8 40 -20 48 Q-32 44 -42 28 Z" fill="${hair}"/>
+    <path d="M-45 0 Q-46 18 -42 30 M55 -2 Q56 14 55 28" stroke="${hair}" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M-8 34 Q10 28 30 34" stroke="${hair}" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M-2 44 Q11 54 24 44" stroke="#5a2a22" stroke-width="5" fill="#fff" stroke-linecap="round"/>`;
+}
+
 /**
  * o: {x, y, s, face, pose, skin, top, topText, bottom:'shorts'|'pants', bottomCol, shoes, hair, beard, hands:'fist'|'wraps'|'gloves'|'pads', bag, rim}
  */
@@ -113,7 +137,11 @@ function person(o) {
   const skin = o.skin, top = o.top, bot = o.bottomCol;
   const g = [];
   g.push(`<ellipse cx="${(p.ff + p.rf) / 2}" cy="0" rx="${150 + Math.abs(p.ff - p.rf) * 0.4}" ry="18" fill="#000" opacity="0.35"/>`);
-  const shoe = (x, y, far) => o.shoeType === 'boxing'
+  const shoe = (x, y, far) => o.shoeType === 'slipper'
+    ? `<g transform="translate(${x} ${y + 12})"><rect x="-26" y="4" width="76" height="10" rx="4" fill="${shade('#2b2620', far ? 0.75 : 1)}"/>
+       <path d="M-26 6 Q-24 -12 -2 -14 L26 -12 Q40 -6 42 6 Z" fill="${shade(skin, far ? 0.75 : 1)}"/>
+       <path d="M-8 6 Q4 -22 30 6 Z" fill="${shade('#4a5a3a', far ? 0.75 : 1)}"/></g>`
+    : o.shoeType === 'boxing'
     ? `<g transform="translate(${x} ${y + 12})"><path d="M-24 4 L-26 -64 Q-24 -74 -10 -74 L14 -74 Q22 -66 20 -30 Q42 -18 48 2 L48 12 L-26 12 Z" fill="${shade(o.shoes, far ? 0.75 : 1)}"/>
        <path d="M-20 -60 L14 -60 M-20 -46 L16 -46 M-20 -32 L18 -32" stroke="${shade(o.shoeAccent || '#d3141b', far ? 0.75 : 1)}" stroke-width="6"/>
        <rect x="-27" y="6" width="76" height="8" rx="3" fill="${shade('#1a1a1a', far ? 0.7 : 1)}"/></g>`
@@ -154,7 +182,9 @@ function person(o) {
   const H = (p.lean + p.head);
   g.push(cap(neck[0], neck[1] + 10, neck[0] + Math.sin(H * D2R) * 36, neck[1] - Math.cos(H * D2R) * 36, 34 * b, skin, false));
   const hair = o.hair ?? '#141210';
-  g.push(`<g transform="translate(${headC[0]} ${headC[1]}) rotate(${H})">
+  if (o.portrait) g.push(`<g transform="translate(${headC[0]} ${headC[1]}) rotate(${H * 0.5})">${portraitHead(o, skin, hair)}</g>`);
+  else g.push(`<g transform="translate(${headC[0]} ${headC[1]}) rotate(${H})">
+    ${o.profileFace ? `<g>` : ''}
     <path d="M-40 -6 Q-44 -58 2 -60 Q44 -58 46 -8 L48 10 Q50 14 46 18 L44 30 Q40 50 14 54 Q-26 56 -38 30 Z" fill="${skin}"/>
     <path d="M44 4 L56 14 L45 20 Z" fill="${shade(skin, 0.92)}"/>
     ${o.hairStyle === 'short'
@@ -169,6 +199,9 @@ function person(o) {
        <line x1="-6" y1="-4" x2="20" y2="-6" stroke="#0b0b0b" stroke-width="5" stroke-linecap="round"/>` : ''}
     <ellipse cx="-8" cy="6" rx="9" ry="13" fill="${shade(skin, 0.85)}"/>
     ${o.cap ? `<path d="M-44 -10 Q-44 -64 4 -64 Q46 -62 48 -18 L84 -14 Q86 -6 48 -6 L-44 -4 Z" fill="${o.cap}"/>` : ''}
+    ${o.profileFace ? `<ellipse cx="30" cy="0" rx="4.5" ry="6" fill="#1a1412"/>
+      <path d="M20 -14 Q30 -18 40 -13" stroke="${hair}" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M30 30 Q38 34 44 29" stroke="#6b3d2a" stroke-width="4" fill="none" stroke-linecap="round"/></g>` : ''}
   </g>`);
   g.push(arm(shF, armF, false));
   if (o.hold === 'banana') g.push(`<g transform="translate(${armF.ex + 6} ${armF.ey - 30}) rotate(-20)"><path d="M-8 30 Q-20 -10 10 -46 Q4 -8 14 30 Z" fill="#f2c318"/><path d="M-8 30 L14 30 L10 40 L-4 40Z" fill="#7a5a20"/></g>`);
@@ -177,7 +210,8 @@ function person(o) {
   if (o.bag) g.push(`<g transform="translate(${hip[0] - 70} ${hip[1] + 40})"><rect x="-70" y="-40" width="140" height="86" rx="30" fill="#141417"/><rect x="-70" y="-6" width="140" height="12" fill="#d3141b"/><text x="0" y="36" font-family="Anton" font-size="22" text-anchor="middle" fill="#bfc3c9">PMAG</text></g>`);
   const s = o.s, f = o.face;
   const Wp = (pt) => [o.x + pt[0] * s * f, o.y + pt[1] * s];
-  return { svg: `<g transform="translate(${o.x} ${o.y}) scale(${s * f} ${s})">${g.join('')}</g>`, k: { head: Wp(headC), lead: Wp([armF.ex, armF.ey]), rear: Wp([armR.ex, armR.ey]) } };
+  return { svg: `<g transform="translate(${o.x} ${o.y}) scale(${s * f} ${s})">${g.join('')}</g>`, k: { head: Wp(headC), lead: Wp([armF.ex, armF.ey]), rear: Wp([armR.ex, armR.ey]),
+    chest: Wp([lerp(hip[0], neck[0], 0.62) + 10, lerp(hip[1], neck[1], 0.62)]), thigh: Wp([lerp(hipF[0], legF.mx, 0.5), lerp(hipF[1], legF.my, 0.5)]), foot: Wp([legF.ex + 10, legF.ey - 20]) } };
 }
 
-module.exports = { POSES, poseAt, person, mixPose };
+module.exports = { POSES, poseAt, person, mixPose, portraitHead };
