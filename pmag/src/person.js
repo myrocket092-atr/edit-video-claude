@@ -22,6 +22,7 @@ const POSES = {
   thumbs: { hx: 0, hy: 0, lean: 2, head: 0, lg: [120, -40], rg: [-8, 205], ff: 32, rf: -30, fly: 0, rly: 0 },
   crossed: { hx: 0, hy: 0, lean: 1, head: 0, lg: [60, 90], rg: [90, 84], ff: 34, rf: -32, fly: 0, rly: 0 },
   point: { hx: 0, hy: 0, lean: 3, head: 2, lg: [200, -60], rg: [-6, 205], ff: 34, rf: -32, fly: 0, rly: 0 },
+  hook: { hx: 24, hy: 44, lean: 12, head: 6, lg: [165, -66], rg: [62, -60], ff: 108, rf: -112, fly: 0, rly: 0 },
   // coach holding pads (facing right in own frame; drawn mirrored)
   pads: { hx: -6, hy: 34, lean: 4, head: 4, lg: [150, -60], rg: [120, -10], ff: 80, rf: -110, fly: 0, rly: 0 },
   padsCatch: { hx: -16, hy: 36, lean: 0, head: 2, lg: [130, -58], rg: [104, -10], ff: 80, rf: -112, fly: 0, rly: 0 },

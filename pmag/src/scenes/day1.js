@@ -3,9 +3,15 @@ const P = require('../person');
 const G = require('../gym');
 const { tape, txt, vis, prog, eOut, eIO, lerp, RED, CHALK, STEEL } = G;
 
-const T = { hook: 0, wear: 3.2, tips: 12.0, train: 20.0, warm: 20.3, tech: 21.7, pad: 23.1, cta: 25.8, end: 28.6 };
-const DURATION = 31.2;
-const padHits = [[23.55, 'lead'], [23.8, 'lead'], [24.05, 'rear'], [24.5, 'lead'], [24.72, 'rear'], [25.1, 'lead'], [25.3, 'rear']];
+const T = { hook: 0, wear: 3.2, tips: 12.0, train: 20.0, warm: 20.3, tech: 21.7, pad: 23.1, cta: 28.2, end: 31.0 };
+const DURATION = 33.6;
+const COMBOS = [
+  { at: 23.4, name: '1 - 2', hits: [['lead', 0.2], ['rear', 0.45]] },
+  { at: 24.6, name: '1 - 1 - 2', hits: [['lead', 0.2], ['lead', 0.42], ['rear', 0.66]] },
+  { at: 25.8, name: '1 - 2 - 3', hits: [['lead', 0.2], ['rear', 0.44], ['hook', 0.7]] },
+  { at: 27.0, name: '1 - 2 - 3 - 2', hits: [['lead', 0.15], ['rear', 0.37], ['hook', 0.6], ['rear', 0.84]] },
+];
+const padHits = COMBOS.flatMap((c) => c.hits.map(([k, d]) => [c.at + d, k]));
 const shadow = [[22.1, 'jab'], [22.45, 'jab'], [22.7, 'cross'], [23.0, 'jab']];
 function trainPose(t) {
   if (t < T.tech) {
@@ -13,7 +19,7 @@ function trainPose(t) {
     const j = Math.max(0, -Math.cos(ph)) * 34, r = Math.sin(ph) * 16;
     return { ...P.POSES.skip, hy: -j, fly: j, rly: j, lg: [52 + r, 150 - Math.cos(ph) * 10], rg: [40 - r, 150 - Math.cos(ph) * 10] };
   }
-  const list = t < T.pad ? shadow : padHits.map(([h, k]) => [h, k === 'lead' ? 'jab' : 'cross']);
+  const list = t < T.pad ? shadow : padHits.map(([h, k]) => [h, k === 'lead' ? 'jab' : k === 'hook' ? 'hook' : 'cross']);
   const keys = [[T.tech, 'skip'], [T.tech + 0.3, 'guard']];
   for (const [h, k] of list) keys.push([h - 0.1, 'guard'], [h, k, 'out'], [h + 0.14, 'guard']);
   keys.push([T.cta, 'guard']);
@@ -172,11 +178,19 @@ function frame(t) {
     }
     if (t >= T.pad - 0.5) ppl = P.person({ ...coach, hands: 'pads', x: lerp(1350, 890, eOut(prog(t, T.pad - 0.5, 0.5))), y: 1580, face: -1, pose: coachPadPose(t) }).svg + ppl;
     s += ppl;
+    if (t >= T.pad) {
+      s += G.slide(txt('1 = JAB   2 = CROSS   3 = HOOK', 540, 720, 32, { font: 'Oswald', weight: 500, anchor: 'middle', ls: 3, fill: STEEL }), vis(t, T.pad + 0.2, T.cta - 0.2), 0);
+      COMBOS.forEach((c, i) => {
+        const e = (COMBOS[i + 1]?.at ?? T.cta) - 0.08;
+        const v = vis(t, c.at - 0.1, e, 0.15, 0.08);
+        s += tape(`COMBO ${i + 1}:  ${c.name}`, 540, 830, 62, eOut(prog(t, c.at - 0.1, 0.2)) * v, { bg: '#111114', fg: CHALK, rot: i % 2 ? 1.5 : -1.5 });
+      });
+    }
     // speed lines on shadow punches + pad sparks
     for (const [h, k] of [...shadow.map(([a, b]) => [a, b === 'cross' ? 'rear' : 'lead']), ...padHits]) {
       const dt = t - h;
       if (dt < 0 || dt > 0.2) continue;
-      const g = k === 'lead' ? tr.k.lead : tr.k.rear, p = dt / 0.2;
+      const g = k === 'rear' ? tr.k.rear : tr.k.lead, p = dt / 0.2;
       for (let i = 0; i < 7; i++) {
         const a = -1.2 + i * 0.4;
         s += `<line x1="${g[0] + 50 + Math.cos(a) * (20 + p * 60)}" y1="${g[1] + Math.sin(a) * (20 + p * 60)}" x2="${g[0] + 50 + Math.cos(a) * (40 + p * 90)}" y2="${g[1] + Math.sin(a) * (40 + p * 90)}" stroke="${CHALK}" stroke-width="6" stroke-linecap="round" opacity="${1 - p}"/>`;
@@ -196,7 +210,7 @@ function frame(t) {
     s += tape('GYM BARU DIBUKA', 540, 420, 100, eOut(prog(t, T.cta + 0.1, 0.35)) * v, { rot: -2 });
     s += G.slide(txt('PERLIS MARTIAL ARTS GYM', 540, 560, 52, { font: 'Oswald', weight: 700, anchor: 'middle', ls: 5 }), vis(t, T.cta + 0.4, e), 0);
     s += G.slide(txt('LADIES  •  KIDS  •  MEN  •  PERSONAL TRAINING', 540, 625, 30, { font: 'Oswald', weight: 500, anchor: 'middle', ls: 3, fill: STEEL }), vis(t, T.cta + 0.6, e), 0);
-    s += tape('KOMEN "DAY 1" UNTUK INFO KELAS', 540, 760, 56, eOut(prog(t, T.cta + 0.9, 0.4)) * v, { bg: CHALK, fg: '#111', rot: 1.5 });
+    s += tape('KOMEN "NAKBOXING" UNTUK INFO KELAS', 540, 760, 56, eOut(prog(t, T.cta + 0.9, 0.4)) * v, { bg: CHALK, fg: '#111', rot: 1.5 });
   }
 
   s += G.wipe(t, T.wear);
