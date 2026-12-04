@@ -6,6 +6,7 @@ Video animasi kartun (9:16, 1080x1920, 30fps), dijana dengan kod (SVG + Playwrig
 ```bash
 cd pmag/src
 node render.js ladies                       # -> pmag/out/PMAG_ladies.mp4
+node render.js beginner                     # -> pmag/out/PMAG_beginner.mp4 (5 tips beginner)
 node render.js ladies --stills 1.5,6,14     # gambar pratonton sahaja
 ```
 

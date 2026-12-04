@@ -29,7 +29,10 @@ def slam():
 def pop():
     n = int(SR * 0.12); t = np.arange(n) / SR
     return np.sin(2 * np.pi * (500 + 900 * t / 0.12) * t) * env(n, 0.001, 0.04) * 0.4
-LIB = {'punch': lambda: punch(), 'bigpunch': lambda: punch(True), 'bell': bell, 'whoosh': whoosh, 'slam': slam, 'pop': pop}
+def swish():
+    n = int(SR * 0.16); w = rng.standard_normal(n); w = w - np.convolve(w, np.ones(6) / 6, 'same')
+    return w * np.hanning(n) ** 3 * 0.25
+LIB = {'swish': swish, 'punch': lambda: punch(), 'bigpunch': lambda: punch(True), 'bell': bell, 'whoosh': whoosh, 'slam': slam, 'pop': pop}
 cfg = json.load(open(sys.argv[1]))
 out = np.zeros(int(SR * (cfg['duration'] + 2)))
 for c in cfg['sfx']:

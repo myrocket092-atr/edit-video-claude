@@ -244,12 +244,11 @@ function hijabGirl(o) {
     <ellipse cx="${fx}" cy="${fy}" rx="55" ry="60" fill="${C.skin}" stroke="${C.ink}" stroke-width="7"/>
     <path d="M${fx - 56} ${fy - 20} Q${fx} ${fy - 78} ${fx + 56} ${fy - 20}" fill="${hijab}" stroke="${C.ink}" stroke-width="7"/>
     <path d="M${fx - 50} ${fy - 30} Q${fx} ${fy - 62} ${fx + 50} ${fy - 30}" stroke="${hijabDark}" stroke-width="6" fill="none"/>
-    ${eyes(fx - 2, fx + 30, fy + 4, blink, happy ? -1 : 0.8)}
+    ${eyes(fx - 2, fx + 30, fy + 4, blink, happy ? -1 : o.mood === 'nervous' ? -2.5 : 0.8)}
     <ellipse cx="${fx - 22}" cy="${fy + 28}" rx="13" ry="8" fill="#ff8a8a" opacity="0.6"/>
     <ellipse cx="${fx + 46}" cy="${fy + 28}" rx="10" ry="7" fill="#ff8a8a" opacity="0.6"/>
-    ${happy
-      ? `<path d="M${fx + 0} ${fy + 30} Q${fx + 16} ${fy + 52} ${fx + 34} ${fy + 30} Z" fill="#7a1a1a" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/>`
-      : `<path d="M${fx + 2} ${fy + 36} Q${fx + 18} ${fy + 30} ${fx + 32} ${fy + 38}" stroke="${C.ink}" stroke-width="6" fill="none" stroke-linecap="round"/>`}`;
+    ${mouth(o.mood, fx + 2, fy + 34)}
+    ${o.mood === 'nervous' ? sweat(fx - 48, fy - 30, t) : ''}`;
   return `<g transform="translate(${x} ${y}) scale(${s})">
     <ellipse cx="5" cy="4" rx="170" ry="22" fill="#000" opacity="0.45"/>
     ${arm(bS[0], bS[1], bG[0], bG[1], extL, top, -1)}
@@ -257,6 +256,137 @@ function hijabGirl(o) {
     ${legs}${tunic}${drape}${head}
     ${arm(fS[0], fS[1], fGx, fGy, o.wave ? 0.1 : extR, top, o.wave ? -1 : 1)}
     ${glove(fGx, fGy, 44, C.red, o.wave ? -70 : 0)}
+    ${o.swish ? airSwish(bG[0], bG[1], extL) + airSwish(fGx, fGy, o.wave ? 0 : extR) : ''}
+  </g>`;
+}
+
+
+function mouth(mood, x, y) {
+  if (mood === 'happy') return `<path d="M${x - 2} ${y - 4} Q${x + 14} ${y + 18} ${x + 32} ${y - 4} Z" fill="#7a1a1a" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/>`;
+  if (mood === 'nervous') return `<path d="M${x} ${y + 2} q5 -6 10 0 t10 0 t10 0" stroke="${C.ink}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  return `<path d="M${x} ${y + 2} Q${x + 16} ${y - 4} ${x + 30} ${y + 4}" stroke="${C.ink}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+}
+function sweat(x, y, t) {
+  const k = (t * 1.3) % 1;
+  return `<path transform="translate(${x} ${y + k * 40})" d="M0 -18 Q14 4 0 12 Q-14 4 0 -18Z" fill="#7fd3ff" stroke="${C.ink}" stroke-width="4" opacity="${1 - k * 0.6}"/>`;
+}
+function airSwish(gx, gy, ext) {
+  if (ext < 0.55) return '';
+  const o = (ext - 0.55) / 0.45;
+  return [-26, 0, 26].map((d, i) => `<path d="M${gx - 70 - i * 10} ${gy + d} L${gx - 150 - i * 25} ${gy + d * 1.3}" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="${o * 0.8}"/>`).join('');
+}
+
+/** Male beginner boxer (facing right), short-sleeve PMAG tee + shorts. Origin at feet centre. */
+function maleBoxer(o) {
+  const { x, y, s = 1, t = 0 } = o;
+  const tee = o.tee ?? '#30313a', shorts = o.shorts ?? '#111116';
+  const extL = o.extL ?? 0, extR = o.extR ?? 0;
+  const bob = Math.sin(t * 9 + 1.3) * 7 * (o.bounce ?? 1);
+  const lean = (extL + extR) * 9;
+  const shY = -425 + bob, hipY = -245 + bob * 0.5;
+  const bS = [-22 + lean, shY + 8], fS = [32 + lean, shY];
+  const bG = [lerp(100, 305, extL), lerp(-418, -462, extL) + bob];
+  let fG = [lerp(125, 318, extR), -450 + bob];
+  if (o.wave) fG = [175 + Math.sin(t * 12) * 22, -590 + bob];
+  const leg = (hx, kx, fx) => `
+    <path d="M${kx} ${-120} L${fx} -10" stroke="${C.ink}" stroke-width="56" stroke-linecap="round"/>
+    <path d="M${kx} ${-120} L${fx} -10" stroke="${C.skin}" stroke-width="42" stroke-linecap="round"/>
+    <path d="M${hx} ${hipY} L${kx} ${-125}" stroke="${C.ink}" stroke-width="86" stroke-linecap="round"/>
+    <path d="M${hx} ${hipY} L${kx} ${-125}" stroke="${shorts}" stroke-width="72" stroke-linecap="round"/>
+    <path d="M${kx - 34} ${-112} L${kx + 34} ${-112}" stroke="${C.red}" stroke-width="8" stroke-linecap="round"/>`;
+  const shoes = `
+    <path d="M-128 -2 Q-122 -40 -72 -36 L-40 -34 Q-30 -2 -40 8 L-122 8 Z" fill="${C.ink}" stroke="${C.ink}" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M-120 -4 Q-115 -32 -72 -30 L-46 -28 Q-40 -6 -46 0 Z" fill="${C.red}"/>
+    <path d="M45 -2 Q50 -40 95 -36 L130 -32 Q152 -10 142 8 L50 8 Z" fill="${C.ink}" stroke="${C.ink}" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M52 -4 Q58 -32 95 -30 L126 -26 Q142 -10 136 0 Z" fill="${C.red}"/>`;
+  const torso = `
+    <path d="M${-66 + lean} ${shY - 12} Q${lean} ${shY - 28} ${66 + lean} ${shY - 12}
+             L${70} ${hipY + 25} Q0 ${hipY + 38} ${-70} ${hipY + 25} Z" fill="${tee}" stroke="${C.ink}" stroke-width="10" stroke-linejoin="round"/>
+    ${comicText('PMAG', 8 + lean * 0.6, shY + 105, 46, { shadow: C.ink, fill: C.red, stroke: 7, ls: 1 })}
+    <path d="M${-70} ${hipY + 18} Q0 ${hipY + 34} ${70} ${hipY + 18}" stroke="${shorts}" stroke-width="26" fill="none"/>`;
+  const hx = 10 + lean, hy = -515 + bob;
+  const blink = blinkAt(t, 2.9, 1.1);
+  const head = `
+    <rect x="${hx - 24}" y="${hy + 40}" width="48" height="50" fill="${C.skin}" stroke="${C.ink}" stroke-width="8"/>
+    <ellipse cx="${hx}" cy="${hy}" rx="70" ry="76" fill="${C.skin}" stroke="${C.ink}" stroke-width="9"/>
+    <ellipse cx="${hx - 58}" cy="${hy + 8}" rx="16" ry="22" fill="${C.skin}" stroke="${C.ink}" stroke-width="7"/>
+    <path d="M${hx - 74} ${hy - 2} Q${hx - 84} ${hy - 92} ${hx + 2} ${hy - 86} Q${hx + 70} ${hy - 92} ${hx + 74} ${hy - 22}
+             Q${hx + 40} ${hy - 50} ${hx - 10} ${hy - 44} Q${hx - 40} ${hy - 30} ${hx - 52} ${hy - 6} Z" fill="#17120f" stroke="${C.ink}" stroke-width="7" stroke-linejoin="round"/>
+    ${eyes(hx + 14, hx + 46, hy + 4, blink, o.mood === 'happy' ? -1 : o.mood === 'nervous' ? -2.5 : 0.8)}
+    ${mouth(o.mood, hx + 16, hy + 40)}
+    ${o.mood === 'nervous' ? sweat(hx - 30, hy - 40, t + 0.4) : ''}`;
+  const sleeveCap = (sx, sy) => `<circle cx="${sx}" cy="${sy}" r="36" fill="${tee}" stroke="${C.ink}" stroke-width="9"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <ellipse cx="5" cy="4" rx="170" ry="22" fill="#000" opacity="0.45"/>
+    ${arm(bS[0], bS[1], bG[0], bG[1], extL, C.skin, -1)}${glove(bG[0], bG[1], 40, C.redDark)}
+    ${airSwish(bG[0], bG[1], extL)}
+    ${leg(-22, -48, -78)}${leg(26, 58, 88)}${shoes}${torso}${sleeveCap(bS[0], bS[1])}${head}
+    ${arm(fS[0], fS[1], fG[0], fG[1], o.wave ? 0.1 : extR, C.skin, o.wave ? -1 : 1)}${sleeveCap(fS[0], fS[1])}
+    ${glove(fG[0], fG[1], 44, C.red, o.wave ? -70 : 0)}${airSwish(fG[0], fG[1], extR)}
+  </g>`;
+}
+
+// ---------- Tip icons ----------
+function bananaIcon(cx, cy, s) {
+  return `<g transform="translate(${cx} ${cy}) scale(${s}) rotate(-20)">
+    <path d="M-90 -30 Q-60 70 60 50 Q100 40 110 0 Q60 30 0 20 Q-50 10 -70 -40 Z" fill="#ffd21f" stroke="${C.ink}" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M-50 -5 Q0 30 80 22" stroke="#e0a800" stroke-width="7" fill="none"/>
+    <path d="M-90 -30 L-100 -48 L-82 -50 L-70 -40" fill="#6b4b1f" stroke="${C.ink}" stroke-width="7" stroke-linejoin="round"/>
+  </g>`;
+}
+function clockIcon(cx, cy, s, t) {
+  const a = t * 4;
+  return `<g transform="translate(${cx} ${cy}) scale(${s})">
+    <circle r="62" fill="#fff" stroke="${C.ink}" stroke-width="10"/>
+    <circle r="50" fill="none" stroke="${C.red}" stroke-width="6" stroke-dasharray="6 20"/>
+    <line x1="0" y1="0" x2="${Math.cos(a) * 38}" y2="${Math.sin(a) * 38}" stroke="${C.ink}" stroke-width="8" stroke-linecap="round"/>
+    <line x1="0" y1="0" x2="0" y2="-26" stroke="${C.ink}" stroke-width="10" stroke-linecap="round"/>
+    <circle r="8" fill="${C.red}"/>
+  </g>`;
+}
+function bottleIcon(cx, cy, s, t) {
+  const w = Math.sin(t * 6) * 6;
+  return `<g transform="translate(${cx} ${cy}) scale(${s}) rotate(${w})">
+    <rect x="-26" y="-118" width="52" height="30" rx="8" fill="${C.ink}"/>
+    <path d="M-48 -80 Q-48 -96 -30 -96 L30 -96 Q48 -96 48 -80 L48 92 Q48 110 30 110 L-30 110 Q-48 110 -48 92 Z" fill="#8fd8ff" stroke="${C.ink}" stroke-width="10"/>
+    <path d="M-44 0 Q0 ${-12 + w} 44 0 L44 92 Q44 106 30 106 L-30 106 Q-44 106 -44 92 Z" fill="#2fa8f0"/>
+    <rect x="-30" y="-70" width="14" height="140" rx="7" fill="#fff" opacity="0.6"/>
+  </g>`;
+}
+function towelIcon(cx, cy, s) {
+  return `<g transform="translate(${cx} ${cy}) scale(${s}) rotate(8)">
+    <rect x="-80" y="-60" width="160" height="120" rx="18" fill="#fff" stroke="${C.ink}" stroke-width="10"/>
+    <rect x="-80" y="20" width="160" height="22" fill="${C.red}"/>
+    <path d="M-80 -20 Q0 -5 80 -20" stroke="#c9ced6" stroke-width="7" fill="none"/>
+  </g>`;
+}
+function shirtIcon(cx, cy, s) {
+  return `<g transform="translate(${cx} ${cy}) scale(${s})">
+    <path d="M-40 -80 L-100 -55 L-125 0 L-80 15 L-70 -10 L-70 90 L70 90 L70 -10 L80 15 L125 0 L100 -55 L40 -80 Q0 -50 -40 -80 Z" fill="#30313a" stroke="${C.ink}" stroke-width="10" stroke-linejoin="round"/>
+    ${comicText('PMAG', 0, 35, 50, { fill: C.red, shadow: C.ink, stroke: 7, ls: 1 })}
+  </g>`;
+}
+function shoeIcon(cx, cy, s) {
+  return `<g transform="translate(${cx} ${cy}) scale(${s})">
+    <path d="M-110 20 Q-110 -45 -60 -50 L-20 -50 Q0 -10 60 -5 Q110 0 115 30 L115 45 L-110 45 Z" fill="#fff" stroke="${C.ink}" stroke-width="10" stroke-linejoin="round"/>
+    <rect x="-110" y="30" width="225" height="18" rx="6" fill="${C.red}" stroke="${C.ink}" stroke-width="7"/>
+    <path d="M-40 -30 L-10 -15 M-30 -42 L0 -25" stroke="${C.ink}" stroke-width="7" stroke-linecap="round"/>
+  </g>`;
+}
+function levelBar(cx, cy, s, p, t) {
+  const w = 620;
+  return `<g transform="translate(${cx} ${cy}) scale(${s})">
+    ${comicText('BEGINNER', -w / 2, -42, 44, { anchor: 'start', shadow: C.ink, stroke: 7 })}
+    ${comicText('PRO', w / 2, -42, 44, { anchor: 'end', fill: '#ffd21f', shadow: C.ink, stroke: 7 })}
+    <rect x="${-w / 2}" y="-24" width="${w}" height="56" rx="28" fill="#222" stroke="${C.ink}" stroke-width="10"/>
+    <rect x="${-w / 2 + 8}" y="-16" width="${Math.max(0, (w - 16) * p)}" height="40" rx="20" fill="${C.red}"/>
+    <rect x="${-w / 2 + 16}" y="-12" width="${Math.max(0, (w - 32) * p)}" height="10" rx="5" fill="#fff" opacity="0.35"/>
+  </g>`;
+}
+function askBubble(cx, cy, s, txt) {
+  return `<g transform="translate(${cx} ${cy}) scale(${s})">
+    <path d="M-330 -70 Q-330 -110 -290 -110 L290 -110 Q330 -110 330 -70 L330 50 Q330 90 290 90 L-160 90 L-220 150 L-210 90 L-290 90 Q-330 90 -330 50 Z" fill="#fff" stroke="${C.ink}" stroke-width="10" stroke-linejoin="round"/>
+    ${comicText(txt, 0, 12, 54, { fill: C.ink, shadow: '#ffd21f', stroke: 0 })}
   </g>`;
 }
 
@@ -371,5 +501,6 @@ module.exports = {
   W, H, C, clamp, lerp, prog, ease, background, comicText, pop, popScale, slamScale,
   powBurst, impactLines, speedLines, flash, shake, punchExt, impacts, HIT, hijabGirl,
   punchingBag, bagAngle, flameIcon, shieldIcon, steamIcon, checkBadge, numberBadge,
-  bubble, logoCard, glove, starPath,
+  bubble, logoCard, glove, starPath, maleBoxer, airSwish, bananaIcon, clockIcon, bottleIcon,
+  towelIcon, shirtIcon, shoeIcon, levelBar, askBubble,
 };
