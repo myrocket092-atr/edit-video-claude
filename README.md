@@ -93,6 +93,7 @@ Pilihan pelan yang berguna:
 
 ## Projek sedia ada
 - **Demo**: contoh gaya "Edited by Claude" (placeholder + emoji).
+- **CCTV**: seram komedi "kantoi dalam CCTV" → promo YESTHM 2026 Year End Sale (`src/projects/cctv/Cctv.tsx`). Perlu `public/footage/cctv.mp4` & `public/footage/promo.mp4`. Bunyi dijana oleh `python scripts/make_sfx.py`.
 - **THM**: versi baru video *THM Pop-Up Live 2026 – Call for Vendors*. Perlu `public/footage/thm.mp4` (video asal, tidak di-commit).
 
 Gaya teks: `*perkataan*` → serif italic, `_perkataan_` → kecil.

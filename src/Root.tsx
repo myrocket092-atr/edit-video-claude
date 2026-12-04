@@ -3,6 +3,7 @@ import { Composition } from "remotion";
 import { Video } from "./Video";
 import { PROJECTS } from "./projects";
 import { FPS, HEIGHT, WIDTH, s } from "./lib/time";
+import { CCTV_DURATION, CctvVideo } from "./projects/cctv/Cctv";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -18,5 +19,7 @@ export const RemotionRoot: React.FC = () => (
         defaultProps={{ plan: p.plan, words: p.words }}
       />
     ))}
+    {/* Projek dengan komposisi tersendiri (bukan talking-head) */}
+    <Composition id="CCTV" component={CctvVideo} durationInFrames={s(CCTV_DURATION)} fps={FPS} width={WIDTH} height={HEIGHT} />
   </>
 );
