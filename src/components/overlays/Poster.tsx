@@ -30,11 +30,11 @@ export const Poster: React.FC<{ image: string; cta?: string; accent: string; dur
         src={staticFile(image)}
         style={{
           position: "absolute",
-          top: 140,
-          width: 900,
+          top: "43%",
+          width: 980,
           borderRadius: 28,
           boxShadow: "0 40px 80px rgba(0,0,0,.6)",
-          transform: `translateY(${interpolate(p, [0, 1], [300, 0]) + float}px) scale(${interpolate(p, [0, 1], [0.7, 1])}) rotate(${interpolate(p, [0, 1], [6, -1])}deg)`,
+          transform: `translateY(-50%) translateY(${interpolate(p, [0, 1], [300, 0]) + float}px) scale(${interpolate(p, [0, 1], [0.7, 1])}) rotate(${interpolate(p, [0, 1], [6, -1])}deg)`,
           filter: `blur(${interpolate(p, [0, 1], [20, 0])}px)`,
           opacity: p,
         }}

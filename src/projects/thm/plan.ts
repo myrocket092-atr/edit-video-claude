@@ -77,7 +77,7 @@ export const PLAN: EditPlan = {
     { type: "zoom", from: 26.78, to: 30.4, scale: 1.1 },
     { type: "title", from: 27.2, to: 29.3, variant: "bold", text: "Tunggu apa *lagi?*", y: 8, size: 120 },
     { type: "sfx", from: 30.35, to: 31.0, src: "sfx/whoosh.wav", volume: 0.5 },
-    { type: "poster", from: 30.45, to: 34.28, image: "assets/thm-poster.png", cta: "📲 019-467 9690" },
+    { type: "poster", from: 30.45, to: 34.28, image: "assets/thm-poster.jpg", cta: "📲 019-467 9690" },
     { type: "sfx", from: 31.1, to: 31.4, src: "sfx/pop.wav" },
   ],
 };
