@@ -1,0 +1,23 @@
+{
+  "name": "edit-video-claude",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Template edit video gaya 'Edited by Claude' guna Remotion",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render Video out/video.mp4",
+    "still": "remotion still Video out/preview.png --frame=60",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.0",
+    "typescript": "5.8.3"
+  }
+}

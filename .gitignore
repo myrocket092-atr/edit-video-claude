@@ -1,0 +1,6 @@
+node_modules/
+out/
+.venv/
+# Rakaman mentah biasanya besar — jangan commit
+public/footage/*
+!public/footage/.gitkeep
