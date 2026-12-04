@@ -394,7 +394,6 @@ export const CctvVideo: React.FC = () => {
               height: PANEL.height,
               overflow: "hidden",
               background: "black",
-              filter: scare ? "drop-shadow(10px 0 0 rgba(255,0,0,.7)) drop-shadow(-10px 0 0 rgba(0,255,255,.6))" : undefined,
             }}
           >
             {SHOTS.map((s, i) => {
@@ -417,16 +416,6 @@ export const CctvVideo: React.FC = () => {
               srcTime={srcTime}
               label={shot?.rate ? `▶▶ x${shot.rate}` : t >= 8.4 && t < 11 ? "ZOOM x2.5" : undefined}
             />
-            {/* kilat merah jumpscare */}
-            {scare ? (
-              <AbsoluteFill
-                style={{
-                  background: RED,
-                  mixBlendMode: "multiply",
-                  opacity: 0.7 + 0.25 * Math.sin((t - JUMPSCARE) * 30),
-                }}
-              />
-            ) : null}
           </div>
         </AbsoluteFill>
       ) : null}
