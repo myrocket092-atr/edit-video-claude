@@ -94,6 +94,16 @@ const ICON = {
         <rect x="-38" y="-80" width="12" height="170" rx="6" fill="#fff" opacity="0.12"/>`,
   towel: `<rect x="-110" y="-70" width="220" height="140" rx="14" fill="#e9e9e6"/>
         <rect x="-110" y="20" width="220" height="24" fill="${RED}"/><path d="M-110 -30 Q0 -12 110 -30 L110 -10 Q0 8 -110 -10Z" fill="#d1d1cc"/>`,
+  glove: `<g transform="rotate(-10)"><rect x="-70" y="40" width="110" height="70" rx="14" fill="#111"/><rect x="-66" y="52" width="102" height="18" fill="${RED}"/>
+        <path d="M-80 40 Q-100 -40 -40 -90 Q20 -120 70 -80 Q110 -40 90 20 Q80 50 40 50 L-80 50 Z" fill="${RED}"/>
+        <path d="M-80 40 Q-100 -40 -40 -90 Q-60 -30 -40 50 L-80 50 Z" fill="#a50f15"/>
+        <path d="M60 -10 Q100 -10 96 30 Q90 56 56 50 Z" fill="#b30f16"/>
+        <ellipse cx="0" cy="-70" rx="40" ry="12" fill="#fff" opacity="0.25"/>
+        <text x="-14" y="90" font-family="Anton" font-size="26" text-anchor="middle" fill="#fff">PMAG</text></g>`,
+  boxshoe: `<path d="M-90 40 L-92 -90 Q-90 -110 -66 -110 L-10 -110 Q4 -100 2 -40 Q60 -24 100 0 Q122 14 120 40 L120 56 L-92 56 Z" fill="#f0f0f0"/>
+        <path d="M-80 -90 L-6 -90 M-80 -64 L-2 -64 M-80 -38 L0 -38" stroke="${RED}" stroke-width="10"/>
+        <path d="M-92 -110 L-92 56 L-60 56 L-60 -110 Z" fill="#d6d6d6"/>
+        <rect x="-94" y="44" width="216" height="20" rx="8" fill="#141414"/>`,
   wraps: `<ellipse cx="-40" cy="0" rx="64" ry="64" fill="${RED}"/><ellipse cx="-40" cy="0" rx="40" ry="40" fill="#a50f15"/><ellipse cx="-40" cy="0" rx="14" ry="14" fill="#5d0609"/>
         <path d="M-40 64 L110 64 L110 34 L20 34 Z" fill="${RED}"/><rect x="86" y="34" width="30" height="30" fill="#111"/>`,
 };
@@ -116,13 +126,14 @@ function bagFront(x, y, s, squash = 0) {
     <path d="M-300 -40 L300 -40" stroke="#3a3a40" stroke-width="6" stroke-dasharray="10 8"/>
   </g>`;
 }
-function checkRow(n, label, x, y, done, v, note) {
+function checkRow(n, label, x, y, done, v, note, tag) {
   if (v <= 0) return '';
   const tick = done > 0 ? `<path d="M${x + 14} ${y} L${x + 28} ${y + 14} L${x + 52} ${y - 14}" stroke="${CHALK}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${1 - done}"/>` : '';
   return slide(`<rect x="${x}" y="${y - 32}" width="66" height="64" rx="6" fill="${done > 0.5 ? RED : '#1a1a1d'}" stroke="${done > 0.5 ? RED : '#55565c'}" stroke-width="4"/>${tick}
     ${txt(String(n).padStart(2, '0'), x + 92, y + 18, 44, { fill: STEEL })}
     ${txt(label, x + 160, y + 18, 48, { fill: done > 0.5 ? CHALK : '#c9cbd0' })}
-    ${note ? txt(note, x + 160, y + 58, 28, { font: 'Oswald', weight: 500, fill: STEEL, ls: 1 }) : ''}`, v);
+    ${note ? txt(note, x + 160, y + 58, 28, { font: 'Oswald', weight: 500, fill: STEEL, ls: 1 }) : ''}
+    ${tag ? `<g transform="translate(${x + 180 + label.length * 24.5} ${y + 2}) rotate(-3)"><rect x="0" y="-26" width="${tag.length * 15 + 30}" height="44" fill="${RED}"/><text x="${(tag.length * 15 + 30) / 2}" y="6" font-family="Oswald" font-weight="700" font-size="24" text-anchor="middle" fill="#fff" letter-spacing="2">${tag}</text></g>` : ''}`, v);
 }
 function wipe(t, tc, dur = 0.55) {
   const p = (t - (tc - dur / 2)) / dur;

@@ -3,24 +3,40 @@ const P = require('../person');
 const G = require('../gym');
 const { tape, txt, vis, prog, eOut, eIO, lerp, RED, CHALK, STEEL } = G;
 
-const T = { hook: 0, bag: 3.4, cls: 10.9, warm: 11.6, tech: 13.8, pad: 16.0, cool: 18.6, reassure: 20.6, cta: 23.4, end: 26.0 };
-const DURATION = 28.6;
+const T = { hook: 0, bag: 3.4, tips: 11.0, cls: 18.8, warm: 19.5, tech: 21.5, pad: 23.5, cool: 26.0, reassure: 27.8, cta: 30.4, end: 33.0 };
+const DURATION = 35.6;
+const SH = (t) => (t - 16.0); // shift helper: old class timings were authored from 16.0 pad start
 
-const trainee = { skin: '#c98d62', top: '#6d7079', bottom: 'shorts', bottomCol: '#17171a', shoes: '#f0f0f0', hair: '#15110e' };
-const coach = { skin: '#a8714c', top: '#111113', topText: 'COACH', topTextCol: '#fff', bottom: 'pants', bottomCol: '#1c1c20', shoes: '#d3141b', hair: '#0d0b0a', beard: true, hands: 'pads' };
+const trainee = { skin: '#c98d62', top: '#6d7079', bottom: 'shorts', bottomCol: '#17171a', shoes: '#f0f0f0', shoeType: 'boxing', hair: '#15110e' };
+const coach = { skin: '#a8714c', top: '#111113', topText: 'COACH', topTextCol: '#fff', bottom: 'pants', bottomCol: '#1c1c20', shoes: '#151517', shoeType: 'boxing', hair: '#0d0b0a', beard: 'long', glasses: true, hairStyle: 'short', build: 1.32, hands: 'pads', s: 1.1 };
 
 const ITEMS = [
   { k: 'tee', label: 'BAJU SUKAN SELESA' },
   { k: 'shorts', label: 'SELUAR SUKAN' },
-  { k: 'shoe', label: 'KASUT SUKAN' },
+  { k: 'boxshoe', label: 'KASUT BOXING' },
+  { k: 'glove', label: 'GLOVE BOXING', note: 'WAJIB BAWA SENDIRI' },
+  { k: 'wraps', label: 'HAND WRAP', note: 'WAJIB BAWA SENDIRI' },
   { k: 'bottle', label: 'BOTOL AIR' },
   { k: 'towel', label: 'TUALA KECIL' },
-  { k: 'wraps', label: 'HAND WRAP / GLOVE', note: '*Belum ada? Tanya coach dulu' },
 ];
-const ITEM_DT = 0.95, ITEM0 = T.bag + 0.9;
+const ITEM_DT = 0.8, ITEM0 = T.bag + 0.8;
+
+const clock = (label) => (t) => `<circle r="120" fill="${CHALK}"/><circle r="104" fill="#1a1a1d"/>
+  <path d="M0 0 L0 -104 A104 104 0 0 1 ${104 * Math.sin(Math.PI / 3)} ${-104 * Math.cos(Math.PI / 3)} Z" fill="${RED}"/>
+  <line x1="0" y1="0" x2="${Math.cos(t * 3) * 80}" y2="${Math.sin(t * 3) * 80}" stroke="${CHALK}" stroke-width="10" stroke-linecap="round"/>
+  <circle r="12" fill="${CHALK}"/>${txt(label, 0, 190, 56, { anchor: 'middle' })}`;
+const TIPS = [
+  { title: 'MAKAN DULU!', sub: ['MAKAN RINGAN 1-2 JAM SEBELUM KELAS', 'JANGAN DATANG PERUT KOSONG'], pose: 'eat', hold: 'banana',
+    icon: clock('1-2 JAM') },
+  { title: 'MINUM AIR CUKUP', sub: ['MINUM SEPANJANG HARI', 'ELAK PENING & KEJANG OTOT'], pose: 'eat', hold: 'bottle',
+    icon: (t) => G.ICON.bottle },
+  { title: 'DATANG 10 MINIT AWAL', sub: ['MASA NAK PAKAI HAND WRAP', '& GLOVE DENGAN BETUL'], pose: 'guard', hands: 'wraps',
+    icon: clock('10 MINIT') },
+  { title: 'CEDERA? BAGITAU COACH', sub: ['COACH BOLEH UBAH LATIHAN', 'IKUT KEADAAN KAU'], pose: 'raise', coach: true },
+].map((x, i) => ({ ...x, at: T.tips + 0.5 + i * 1.85 }));
 
 // pad-work combos: [time, hand]
-const padHits = [[16.45, 'lead'], [16.75, 'lead'], [17.05, 'rear'], [17.6, 'lead'], [17.85, 'rear']];
+const padHits = [[16.45, 'lead'], [16.75, 'lead'], [17.05, 'rear'], [17.6, 'lead'], [17.85, 'rear']].map(([h, k]) => [h + 7.5, k]);
 
 function traineePose(t) {
   // hook: walk in then look around
@@ -44,7 +60,7 @@ function traineePose(t) {
   }
   if (t < T.pad) { // stance + shadow jab/cross
     return P.poseAt([[T.tech, 'skip'], [T.tech + 0.35, 'guard'], [14.6, 'guard'], [14.72, 'jab', 'out'], [14.9, 'guard'],
-      [15.15, 'jab', 'out'], [15.3, 'guard'], [15.42, 'cross', 'out'], [15.65, 'guard']], t);
+      [15.15, 'jab', 'out'], [15.3, 'guard'], [15.42, 'cross', 'out'], [15.65, 'guard']].map(([a, b, c], i) => (i < 2 ? [a, b, c] : [a + 7.7, b, c])), t);
   }
   if (t < T.cool) {
     const keys = [[T.pad, 'guard'], [16.3, 'guard']];
@@ -52,7 +68,7 @@ function traineePose(t) {
     keys.push([T.cool, 'guard']);
     return P.poseAt(keys, t);
   }
-  return P.poseAt([[T.cool, 'guard'], [T.cool + 0.4, 'stretch'], [19.6, 'stretch'], [19.9, 'stretchUp'], [T.reassure + 0.4, 'stand']], t);
+  return P.poseAt([[T.cool, 'guard'], [T.cool + 0.4, 'stretch'], [T.cool + 0.9, 'stretch'], [T.cool + 1.2, 'stretchUp'], [T.reassure + 0.4, 'stand']], t);
 }
 function coachPose(t) {
   if (t < T.cool) {
@@ -68,7 +84,7 @@ function frame(t) {
   let s = G.room(t, fno, { dark: t >= T.reassure ? 0.55 * vis(t, T.reassure, 99) : 0 });
 
   // ================= HOOK =================
-  if (t < T.bag + 0.3) {
+  if (t < T.bag) {
     const x = lerp(-180, 400, eOut(prog(t, 0, 1.5)));
     s += P.person({ ...trainee, x, y: 1560, s: 1.15, face: 1, pose: traineePose(t), hands: 'fist', bag: true }).svg;
     s += tape('FIRST DAY', 540, 380, 120, eOut(prog(t, 0.2, 0.35)), { rot: -3 });
@@ -80,7 +96,7 @@ function frame(t) {
   }
 
   // ================= 01 SIAPKAN BEG =================
-  if (t > T.bag - 0.3 && t < T.cls + 0.3) {
+  if (t >= T.bag && t < T.tips) {
     const bx = 540, by = 1450, bs = 0.95;
     s += tape('01  •  SIAPKAN BEG', 540, 300, 76, eOut(prog(t, T.bag + 0.1, 0.4)), { rot: -2 });
     s += G.slide(txt('SEBELUM DATANG KELAS PERTAMA', 540, 420, 36, { font: 'Oswald', weight: 500, anchor: 'middle', ls: 4, fill: STEEL }), vis(t, T.bag + 0.3), 0);
@@ -90,13 +106,13 @@ function frame(t) {
       const t0 = ITEM0 + i * ITEM_DT;
       const land = t0 + 0.55;
       const done = eOut(prog(t, land, 0.25));
-      s += G.checkRow(i + 1, it.label, 70, 540 + i * 108, done, vis(t, T.bag + 0.4 + i * 0.08), done > 0.5 ? it.note : '');
+      s += G.checkRow(i + 1, it.label, 70, 520 + i * 96, done, vis(t, T.bag + 0.4 + i * 0.06), '', done > 0.5 ? it.note : '');
       if (t >= t0 && t < land + 0.05) {
         const p = prog(t, t0, 0.55);
         const x = bx + (i - 2.5) * 30 + Math.sin(p * 3) * 10;
         const pop = eOut(Math.min(1, p / 0.35));
         const fall = Math.max(0, (p - 0.35) / 0.65);
-        const y = 1200 - pop * 40 + fall * fall * 300;
+        const y = 1250 - pop * 30 + fall * fall * 260;
         const sc = lerp(0.3, 0.95, pop) * lerp(1, 0.7, fall);
         s += G.at(G.ICON[it.k], x, y, sc, lerp(-12, 18, fall));
       }
@@ -104,13 +120,38 @@ function frame(t) {
     });
     s += G.bagFront(bx, by, bs, squash);
     // all packed
-    const sv = eOut(prog(t, ITEM0 + 6 * ITEM_DT + 0.4, 0.3));
-    s += tape('BEG DAH READY ✓'.replace('✓', ''), 540, 1220, 70, sv * vis(t, ITEM0 + 6 * ITEM_DT + 0.4, T.cls - 0.25), { bg: CHALK, fg: '#111', rot: 3 });
+    const sv = eOut(prog(t, ITEM0 + ITEMS.length * ITEM_DT + 0.3, 0.3));
+    s += tape('BEG DAH READY ✓'.replace('✓', ''), 540, 1220, 70, sv * vis(t, ITEM0 + ITEMS.length * ITEM_DT + 0.3, T.tips - 0.25), { bg: CHALK, fg: '#111', rot: 3 });
   }
 
-  // ================= 02 DALAM KELAS =================
-  if (t > T.cls - 0.3 && t < T.reassure + 3.2) {
-    s += tape('02  •  DALAM KELAS PERTAMA', 540, 300, 70, eOut(prog(t, T.cls + 0.1, 0.4)) * vis(t, T.cls, T.reassure - 0.25), { rot: -2 });
+  // ================= 02 SEBELUM KELAS (tips) =================
+  if (t >= T.tips && t < T.cls) {
+    s += tape('02  •  SEBELUM KELAS', 540, 300, 76, eOut(prog(t, T.tips + 0.1, 0.4)), { rot: -2 });
+    s += G.slide(txt('TIPS YANG MEMANG PERLU', 540, 420, 36, { font: 'Oswald', weight: 500, anchor: 'middle', ls: 4, fill: STEEL }), vis(t, T.tips + 0.3, T.cls - 0.25), 0);
+    let tp = TIPS[0];
+    TIPS.forEach((x) => { if (t >= x.at - 0.05) tp = x; });
+    const i = TIPS.indexOf(tp);
+    const end = (TIPS[i + 1]?.at ?? T.cls) - 0.12;
+    const v = vis(t, tp.at, end, 0.25, 0.12);
+    s += tape(`TIP ${i + 1}`, 190, 540, 50, eOut(prog(t, tp.at, 0.25)) * v, { bg: '#111114', fg: CHALK, rot: -3, font: 'Oswald', weight: 700, ls: 4 });
+    s += tape(tp.title, 540, 650, tp.title.length > 16 ? 84 : 100, eOut(prog(t, tp.at + 0.1, 0.3)) * v, { bg: i === 0 ? RED : CHALK, fg: i === 0 ? '#fff' : '#111', rot: 1.5 });
+    tp.sub.forEach((ln, j) => { s += G.slide(txt(ln, 540, 790 + j * 54, 42, { font: 'Oswald', weight: 700, anchor: 'middle', ls: 2 }), vis(t, tp.at + 0.3 + j * 0.1, end, 0.25, 0.12), 0); });
+    // trainee acts it out
+    const tPose = tp.pose === 'eat' ? P.poseAt([[tp.at, 'stand'], [tp.at + 0.3, 'eat'], [tp.at + 0.6, { ...P.POSES.eat, lg: [40, 10] }], [tp.at + 0.9, 'eat'], [tp.at + 1.2, { ...P.POSES.eat, lg: [40, 10] }], [tp.at + 1.5, 'eat']], t)
+      : P.POSES[tp.pose];
+    s += P.person({ ...trainee, x: 330, y: 1560, s: 1.05, face: 1, pose: tPose, hands: tp.hands || 'fist', hold: tp.hold }).svg;
+    if (tp.coach) {
+      const cxp = lerp(1300, 790, eOut(prog(t, tp.at, 0.5)));
+      s += P.person({ ...coach, hands: 'fist', hold: 'thumb', x: cxp, y: 1560, face: -1, pose: P.poseAt([[tp.at + 0.5, 'stand'], [tp.at + 0.9, 'thumbs']], t) }).svg;
+      s += G.at(`<rect x="-70" y="-60" width="140" height="110" rx="24" fill="${CHALK}"/><path d="M-30 46 L-50 90 L0 46Z" fill="${CHALK}"/>${txt('!', 0, 34, 90, { anchor: 'middle', fill: RED })}`, 470, 980, eOut(prog(t, tp.at + 0.3, 0.3)) * v);
+    } else if (tp.icon) {
+      s += G.at(tp.icon(t), 790, 1180, eOut(prog(t, tp.at + 0.2, 0.3)) * v);
+    }
+  }
+
+  // ================= 03 DALAM KELAS =================
+  if (t >= T.cls && t < T.reassure + 3.2) {
+    s += tape('03  •  DALAM KELAS PERTAMA', 540, 300, 70, eOut(prog(t, T.cls + 0.1, 0.4)) * vis(t, T.cls, T.reassure - 0.25), { rot: -2 });
     const phases = [
       { at: T.warm, name: 'WARM-UP', big: 'PANASKAN BADAN', sub: 'SKIPPING & GERAK SENDI' },
       { at: T.tech, name: 'TEKNIK ASAS', big: 'STANCE, JAB, CROSS', sub: 'COACH AJAR DARI KOSONG' },
@@ -140,7 +181,7 @@ function frame(t) {
     const inPad = t >= T.pad - 0.4;
     const tx = t < T.pad ? 540 - 40 : lerp(500, 380, eIO(prog(t, T.pad - 0.4, 0.5)));
     const hands = t >= T.tech ? 'gloves' : 'wraps';
-    let cx = lerp(1350, 862, eOut(prog(t, T.pad - 0.5, 0.6)));
+    let cx = lerp(1350, 885, eOut(prog(t, T.pad - 0.5, 0.6)));
     let ppl = '';
     let tr = null;
     if (t >= T.cls - 0.3) {
@@ -154,7 +195,7 @@ function frame(t) {
         ppl += Math.cos(ph) > 0 || Math.sin(ph) < 0 ? rope + tr.svg : tr.svg + rope;
       } else ppl += tr.svg;
     }
-    if (inPad) ppl = P.person({ ...coach, x: cx, y: 1560, s: 1.05, face: -1, pose: coachPose(t) }).svg + ppl;
+    if (inPad) ppl = P.person({ ...coach, x: cx, y: 1560, face: -1, pose: coachPose(t) }).svg + ppl;
     s += ppl;
     // pad hit sparks
     for (const [h, hand] of padHits) {
@@ -188,6 +229,7 @@ function frame(t) {
   }
 
   s += G.wipe(t, T.bag);
+  s += G.wipe(t, T.tips);
   s += G.wipe(t, T.cls);
   s += G.endCard(t, T.end, [{ text: 'JUMPA KAT KELAS PERTAMA', size: 54 }]);
   s += G.grain();
@@ -198,10 +240,11 @@ const sfx = [
   { t: 0.2, type: 'slam' }, { t: 0.5, type: 'slam' }, { t: 1.6, type: 'whoosh' },
   { t: T.bag, type: 'whoosh' }, { t: T.bag + 0.1, type: 'pop' },
   ...ITEMS.flatMap((_, i) => [{ t: ITEM0 + i * ITEM_DT, type: 'swish' }, { t: ITEM0 + i * ITEM_DT + 0.55, type: 'block' }]),
-  { t: ITEM0 + 6 * ITEM_DT + 0.4, type: 'slam' },
+  { t: ITEM0 + ITEMS.length * ITEM_DT + 0.3, type: 'slam' },
+  { t: T.tips, type: 'whoosh' }, ...TIPS.flatMap((tp) => [{ t: tp.at, type: 'slam' }, { t: tp.at + 0.3, type: 'pop' }]),
   { t: T.cls, type: 'whoosh' }, { t: T.cls + 0.1, type: 'pop' },
   { t: T.warm, type: 'bell' },
-  ...[14.72, 15.15, 15.42].map((x) => ({ t: x - 0.1, type: 'swish' })),
+  ...[22.42, 22.85, 23.12].map((x) => ({ t: x - 0.1, type: 'swish' })),
   ...padHits.map(([h]) => ({ t: h, type: 'block' })),
   { t: T.reassure + 0.2, type: 'slam' }, { t: T.reassure + 0.7, type: 'slam' }, { t: T.reassure + 1.3, type: 'bigpunch' },
   { t: T.cta + 0.1, type: 'slam' }, { t: T.cta + 0.9, type: 'pop' },
