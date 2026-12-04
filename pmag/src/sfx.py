@@ -32,7 +32,18 @@ def pop():
 def swish():
     n = int(SR * 0.16); w = rng.standard_normal(n); w = w - np.convolve(w, np.ones(6) / 6, 'same')
     return w * np.hanning(n) ** 3 * 0.25
-LIB = {'swish': swish, 'punch': lambda: punch(), 'bigpunch': lambda: punch(True), 'bell': bell, 'whoosh': whoosh, 'slam': slam, 'pop': pop}
+def block():
+    n = int(SR * 0.22); t = np.arange(n) / SR
+    x = np.sin(2 * np.pi * (260 + 300 * np.exp(-t * 40)) * t) * env(n, 0.001, 0.05)
+    x += rng.standard_normal(n) * env(n, 0.0005, 0.012) * 0.8
+    return np.tanh(x * 2) * 0.6
+def slowmo():
+    n = int(SR * 0.9); t = np.arange(n) / SR
+    f = 160 * np.exp(-t * 2.2) + 40
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1, t / 0.05) * np.exp(-t * 2.5)
+    w = np.convolve(rng.standard_normal(n), np.ones(40) / 40, 'same') * np.exp(-t * 3) * 0.6
+    return (x + w) * 0.6
+LIB = {'block': block, 'slowmo': slowmo, 'swish': swish, 'punch': lambda: punch(), 'bigpunch': lambda: punch(True), 'bell': bell, 'whoosh': whoosh, 'slam': slam, 'pop': pop}
 cfg = json.load(open(sys.argv[1]))
 out = np.zeros(int(SR * (cfg['duration'] + 2)))
 for c in cfg['sfx']:
