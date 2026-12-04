@@ -3,8 +3,9 @@
 Pengguna bercakap Bahasa Melayu — balas dalam Bahasa Melayu.
 
 ## Cara projek ni berfungsi
-- `src/edit.ts` ialah pelan edit. Hampir semua permintaan edit = ubah fail ni sahaja.
-- `src/captions.json` = transkrip perkataan `{text,start,end}` (saat). Guna timestamp ni untuk tentukan `from`/`to` setiap overlay, supaya grafik keluar tepat bila perkataan disebut.
+- Setiap video = satu folder dalam `src/projects/<projek>/` (`plan.ts` + `captions.json`), didaftar dalam `src/projects/index.ts`. Hampir semua permintaan edit = ubah `plan.ts` sahaja.
+- `captions.json` = transkrip perkataan `{text,start,end}` dalam masa rakaman ASAL. Overlay guna masa video AKHIR. Kalau ada `segments`, tukar: masa akhir = outStart segmen + (masa asal − start segmen).
+- Semak transkrip untuk salah eja nama tempat/jenama sebelum render.
 - Jenis overlay & pilihannya ditakrif dalam `src/types.ts`; komponen dalam `src/components/overlays/`.
 - `durationInSeconds` mesti ≥ hujung perkataan terakhir + ~0.5s.
 
@@ -19,6 +20,6 @@ Pengguna bercakap Bahasa Melayu — balas dalam Bahasa Melayu.
 
 ## Arahan
 - Semak jenis: `npm run typecheck`
-- Preview satu frame: `npx remotion still Video out/f.png --frame=<n>` (30fps → frame = saat × 30)
-- Render: `npm run render`
+- Preview satu frame: `npx remotion still <Projek> out/f.png --frame=<n>` (30fps → frame = saat × 30)
+- Render: `npx remotion render <Projek> out/<nama>.mp4`
 - Komponen baru: tambah jenis dalam `src/types.ts`, komponen dalam `src/components/overlays/`, dan kes dalam `OverlayView` di `src/Video.tsx`.

@@ -5,8 +5,9 @@
   "description": "Template edit video gaya 'Edited by Claude' guna Remotion",
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render Video out/video.mp4",
-    "still": "remotion still Video out/preview.png --frame=60",
+    "render": "remotion render THM out/thm.mp4",
+    "render:demo": "remotion render Demo out/demo.mp4",
+    "still": "remotion still THM out/preview.png --frame=60",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

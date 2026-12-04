@@ -1,19 +1,22 @@
 import React from "react";
 import { Composition } from "remotion";
 import { Video } from "./Video";
-import { EDIT } from "./edit";
+import { PROJECTS } from "./projects";
 import { FPS, HEIGHT, WIDTH, s } from "./lib/time";
-import captions from "./captions.json";
-import type { Word } from "./types";
 
 export const RemotionRoot: React.FC = () => (
-  <Composition
-    id="Video"
-    component={Video}
-    durationInFrames={s(EDIT.durationInSeconds)}
-    fps={FPS}
-    width={WIDTH}
-    height={HEIGHT}
-    defaultProps={{ plan: EDIT, words: captions as Word[] }}
-  />
+  <>
+    {PROJECTS.map((p) => (
+      <Composition
+        key={p.id}
+        id={p.id}
+        component={Video}
+        durationInFrames={s(p.plan.durationInSeconds)}
+        fps={FPS}
+        width={WIDTH}
+        height={HEIGHT}
+        defaultProps={{ plan: p.plan, words: p.words }}
+      />
+    ))}
+  </>
 );

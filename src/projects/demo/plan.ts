@@ -1,4 +1,4 @@
-import type { EditPlan } from "./types";
+import type { EditPlan } from "../../types";
 
 /**
  * ✏️  PELAN EDIT — fail utama yang awak (atau Claude) ubah.
@@ -9,7 +9,7 @@ import type { EditPlan } from "./types";
  *
  * Gaya teks:  *perkataan* = serif italic,  _perkataan_ = saiz kecil.
  */
-export const EDIT: EditPlan = {
+export const PLAN: EditPlan = {
   footage: null, // cth. "footage/rakaman.mp4"
   cutout: null, // cth. "footage/cutout.webm" (background dah dibuang)
   durationInSeconds: 15,

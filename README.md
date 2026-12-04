@@ -20,7 +20,7 @@ Rakam talking head (menegak 9:16 lebih baik). Letak fail dalam `public/footage/`
 ```bash
 python scripts/transcribe.py public/footage/rakaman.mp4
 ```
-Skrip ni hasilkan `src/captions.json`, iaitu setiap perkataan dengan masa mula dan tamat.
+Skrip ni hasilkan `src/captions.json`, iaitu setiap perkataan dengan masa mula dan tamat. Pindahkan fail tu ke folder projek awak (`src/projects/<projek>/captions.json`), atau guna `--out`.
 
 ### 3. (Pilihan) Buang background
 Kalau nak ganti latar dengan biru gelap macam contoh, eksport versi tanpa background sebagai **WebM lutsinar** (alpha) ke `public/footage/cutout.webm`. Antara cara buat:
@@ -43,24 +43,26 @@ Buka Claude Code dalam folder ni dan bagi arahan, contohnya:
 > Saya dah letak `footage/rakaman.mp4` dan dah transkrip. Baca `src/captions.json` dan buat pelan edit dalam `src/edit.ts`:
 > hook dengan tajuk besar + ikon terapung, bila sebut "Gen Z dan Millennial" keluarkan kad vs guna `assets/genz.png` dan `assets/millennial.png`, dan setiap poin utama guna kad nombor.
 
-Claude akan ubah `src/edit.ts`. Semua grafik dikawal dari fail ni.
+Claude akan ubah `src/projects/<projek>/plan.ts`. Semua grafik dikawal dari fail tu.
 
 ### 6. Preview & render
 ```bash
-npm run studio   # preview dalam browser, boleh scrub timeline
-npm run render   # → out/video.mp4 (1080×1920, 30fps)
+npm run studio                              # preview dalam browser, pilih projek di sebelah kiri
+npx remotion render THM out/thm.mp4         # render satu projek (1080×1920, 30fps)
 ```
 
 ## Struktur
 
 ```
-src/edit.ts          ← PELAN EDIT (fail yang selalu diubah)
-src/captions.json    ← transkrip (dijana oleh scripts/transcribe.py)
+src/projects/index.ts          ← senarai projek (setiap satu = satu Composition)
+src/projects/<projek>/plan.ts  ← PELAN EDIT (fail yang selalu diubah)
+src/projects/<projek>/captions.json ← transkrip (dijana oleh scripts/transcribe.py)
 src/types.ts         ← jenis overlay yang ada & pilihannya
 src/components/      ← TalkingHead, Captions, overlays/*
 src/lib/theme.ts     ← font, warna, latar belakang
 public/footage/      ← rakaman (tidak di-commit)
-public/assets/       ← PNG watak & ikon
+public/assets/       ← PNG watak, ikon, logo, poster
+public/sfx/          ← sound effect (pop, whoosh, ding)
 ```
 
 ## Jenis overlay
@@ -74,5 +76,21 @@ public/assets/       ← PNG watak & ikon
 | `numberCard` | Kad skrin penuh bernombor (caption disembunyi automatik) |
 | `zoom` | Punch-in zoom pada talking head |
 | `background` | Tukar latar (perlu cutout) |
+| `image` | Logo/gambar yang pop masuk |
+| `infoCard` | Kad info (📅 tarikh, 📍 lokasi); `urgent: true` untuk deadline |
+| `list` | Senarai yang muncul satu-satu ikut masa disebut |
+| `poster` | Kad penutup skrin penuh dengan poster + butang CTA |
+| `flash` | Transition light leak |
+| `sfx` | Sound effect |
+
+Pilihan pelan yang berguna:
+- `segments`: potong rakaman (jump cut). Transkrip dipetakan semula secara automatik.
+- `captionStyle: "karaoke"`: caption HURUF BESAR dengan kotak highlight (gaya TikTok).
+- `mask`: kotak kabur untuk sorok caption lama yang dah "terbakar" dalam video.
+- `grade`: penapis warna, contohnya `"saturate(1.15) contrast(1.06)"`.
+
+## Projek sedia ada
+- **Demo**: contoh gaya "Edited by Claude" (placeholder + emoji).
+- **THM**: versi baru video *THM Pop-Up Live 2026 – Call for Vendors*. Perlu `public/footage/thm.mp4` (video asal, tidak di-commit).
 
 Gaya teks: `*perkataan*` → serif italic, `_perkataan_` → kecil.

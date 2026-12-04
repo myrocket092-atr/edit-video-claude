@@ -14,16 +14,18 @@ export type FloatingIcon = {
   delay?: number; // saat selepas overlay bermula
 };
 
-type Timed = { from: number; to: number }; // saat
+type Timed = { from: number; to: number }; // saat (masa dalam video AKHIR)
 
 export type Overlay = Timed &
   (
     | {
-        /** Tajuk besar di atas kepala, cth. "*perasan?*" */
+        /** Tajuk besar, cth. "*perasan?*" */
         type: "title";
         text: string;
         y?: number; // % dari atas, default 14
         size?: number; // px, default 150
+        /** "serif" = gaya elegan (default), "bold" = huruf besar tebal + outline (gaya TikTok) */
+        variant?: "serif" | "bold";
       }
     | {
         /** Ikon-ikon terapung di sekeliling orang */
@@ -35,14 +37,14 @@ export type Overlay = Timed &
         type: "versus";
         left: { label: string; image: string };
         right: { label: string; image: string };
-        y?: number; // % dari atas, default 30
+        y?: number;
       }
     | {
-        /** Tajuk + gambar di atas kepala, cth. "Millennial buka *Google*" */
+        /** Tajuk + gambar di atas kepala, cth. "Millennial _buka_ *Google*" */
         type: "imageTitle";
         text: string;
         image: string;
-        imageSize?: number; // default 620
+        imageSize?: number;
         stickers?: FloatingIcon[];
       }
     | {
@@ -52,8 +54,49 @@ export type Overlay = Timed &
         kicker: string;
         title: string;
         stickers?: FloatingIcon[];
-        step?: number; // titik pagination aktif (1-based)
+        step?: number;
         totalSteps?: number;
+      }
+    | {
+        /** Gambar/logo yang pop masuk, cth. logo event */
+        type: "image";
+        src: string;
+        x?: number; // % (default 50)
+        y?: number; // % (default 18)
+        width?: number; // px (default 600)
+      }
+    | {
+        /** Kad info: ikon + label kecil + nilai besar, cth. 📅 TARIKH · 30 DIS 2026 */
+        type: "infoCard";
+        icon: string;
+        label: string;
+        value: string;
+        y?: number; // % dari atas, default 16
+        /** true = merah + goyang (untuk deadline) */
+        urgent?: boolean;
+      }
+    | {
+        /** Senarai yang muncul satu-satu ikut masa disebut */
+        type: "list";
+        heading?: string;
+        items: { icon: string; label: string; at: number }[]; // at = saat (masa akhir)
+        y?: number;
+      }
+    | {
+        /** Kad penutup skrin penuh: poster + CTA */
+        type: "poster";
+        image: string;
+        cta?: string;
+      }
+    | {
+        /** Transition kilatan cahaya (light leak) */
+        type: "flash";
+      }
+    | {
+        /** Sound effect: "sfx/pop.wav", "sfx/whoosh.wav", "sfx/ding.wav" */
+        type: "sfx";
+        src: string;
+        volume?: number;
       }
     | {
         /** Zoom masuk perlahan pada talking head (punch-in) */
@@ -67,18 +110,39 @@ export type Overlay = Timed &
       }
   );
 
+/** Julat masa dalam rakaman ASAL (saat). */
+export type Segment = { start: number; end: number };
+
+/** Kotak kabur untuk sorok teks yang dah "terbakar" dalam video asal. Nilai dalam %. */
+export type Mask = { x: number; y: number; width: number; height: number };
+
 export type EditPlan = {
-  /** Rakaman asal dalam public/, cth. "footage/rakaman.mp4". null = guna placeholder. */
+  /** Rakaman dalam public/, cth. "footage/rakaman.mp4". null = guna placeholder. */
   footage: string | null;
-  /**
-   * Pilihan: versi rakaman yang background dah dibuang (WebM lutsinar / ProRes 4444),
-   * cth. "footage/cutout.webm". Bila ada, latar asal diganti dengan `background`.
-   */
+  /** Pilihan: rakaman tanpa background (WebM lutsinar), cth. "footage/cutout.webm". */
   cutout: string | null;
+  /**
+   * Pilihan: bahagian rakaman asal yang disimpan, ikut turutan (jump cut).
+   * Tiada = guna rakaman penuh. Transkrip dipetakan semula secara automatik.
+   */
+  segments?: Segment[];
   durationInSeconds: number;
   background: BackgroundName;
-  /** Perkataan yang akan jadi serif italic dalam caption (huruf kecil). */
+  /** "serif" = caption elegan (default), "karaoke" = HURUF BESAR + kotak highlight */
+  captionStyle?: "serif" | "karaoke";
+  /** Kedudukan caption, % dari atas (default 60) */
+  captionY?: number;
+  /** Warna utama (highlight caption, kad) */
+  accent?: string;
+  /** Kotak kabur untuk sorok caption lama dalam footage */
+  mask?: Mask;
+  /** Penapis warna CSS untuk footage, cth. "saturate(1.15) contrast(1.06)" */
+  grade?: string;
+  /** Perkataan yang akan diserlahkan dalam caption (huruf kecil). */
   emphasis: string[];
-  /** Senarai lapisan grafik. Caption disembunyi automatik masa numberCard. */
+  /** Senarai lapisan grafik & bunyi. Caption disembunyi automatik masa numberCard/poster. */
   overlays: Overlay[];
 };
+
+/** Satu projek video = satu Composition dalam Remotion Studio. */
+export type Project = { id: string; plan: EditPlan; words: Word[] };
